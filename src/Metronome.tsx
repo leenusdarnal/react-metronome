@@ -6,6 +6,7 @@ import Tempo from './components/Tempo'
 const Metronome = () => {
   const [bpm, setBpm] = useState(80)
   const [playing, setPlaying] = useState(false)
+  const [statusMessage, setStatusMessage] = useState('')
   const [count, setCount] = useState(0)
   const [beatsPerMeasure, setBeatsPerMeasure] = useState(3)
   const intervalIdRef = useRef<number | null>(null)
@@ -24,6 +25,7 @@ const Metronome = () => {
   const startStopSound = () => {
     if (playing) {
       setPlaying(false)
+      setStatusMessage('Metronome stopped.')
       if (intervalIdRef.current) {
         clearInterval(intervalIdRef.current)
       }
@@ -31,6 +33,7 @@ const Metronome = () => {
       setCount(0)
     } else {
       setPlaying(true)
+      setStatusMessage('Metronome started.')
       updateInterval()
     }
   }
@@ -73,15 +76,18 @@ const Metronome = () => {
   }, [bpm, beatsPerMeasure, playing])
 
   return (
-    <div className='mt-2  flex w-auto justify-center items-center'>
-      <div className='bg-gray-100 p-4 rounded-md shadow-md'>
+    <section className="mx-auto mt-2 flex w-full max-w-md items-center justify-center">
+      <div className="w-full rounded-md bg-gray-100 p-4 shadow-md dark:bg-slate-800">
         <Slider bpm={bpm} handleBpmChange={handleBpmChange} />
-        <div className='flex flex-col items-start font-bold text-black text-xl'>
+        <div className="flex flex-col items-start font-bold text-black dark:text-white">
           <Button playing={playing} startStopSound={startStopSound} />
           <Tempo beatsPerMeasure={beatsPerMeasure} handleTempo={handleTempo} />
         </div>
+        <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+          {statusMessage}
+        </p>
       </div>
-    </div>
+    </section>
   )
 }
 
